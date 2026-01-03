@@ -1,4 +1,4 @@
-from task import Task
+from Backend.task import Task
 import json
 
 class Manager:
@@ -12,7 +12,7 @@ class Manager:
 
     def write_stack(self):
         with open(self.file_path, "w") as file:
-            json.dump(self.stack)
+            json.dump(self.stack, file)
 
     def add_task(self, task: Task):
         self.stack.append(task.task)
