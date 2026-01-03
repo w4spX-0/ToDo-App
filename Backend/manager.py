@@ -1,4 +1,4 @@
-from Backend.task import Task
+from .task import Task
 import json
 
 class Manager:
