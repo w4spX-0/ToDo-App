@@ -1,30 +1,26 @@
-from Backend.manager import Manager
-from Backend.task import Task
+from PySide6.QtWidgets import QApplication, QMainWindow, QFrame, QHBoxLayout, QVBoxLayout
+from UI.task import taskWidget
+import sys
 
-cont = ""
-id = 0
+class Window(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("ToDo Application")
+        self.setMinimumSize(1220, 660)
 
-manager = Manager()
-manager.init_stack()
+    def build(self):
+        self.mainFrame = QFrame()
+        self.mainFrame_layout = QVBoxLayout()
 
-while cont != "q":
-    cont = input("Press any key except q to continue: ")
-    
-    if cont == "q":
-        continue
-    elif cont == "disp":
-        for i in manager.stack:
-            for j in i:
-                print(f"{j}: {i[j]}")
-    else:
-        name = input("Enter the name of the task: ")
-        description = input("Enter the description of the task: ")
-        status = int(input("Enter the status of the task: ")) # 0 -> Not started, 1 -> Started, 2 -> Paused, 3 -> Finished
-        priority = int(input("Enter the priority of the task: ")) # 0 -> None 1 -> Low, 2 -> Medium, 3 -> High
+        task1 = taskWidget("Something", "Something else", 0, 1)
 
+        self.mainFrame_layout.addWidget(task1)
+        self.mainFrame.setLayout(self.mainFrame_layout)
 
-        task = Task(id, name, description, status, priority)
-        manager.add_task(task)
-        id += 1
+        self.setCentralWidget(self.mainFrame)
 
-manager.write_stack()
+app = QApplication(sys.argv)
+window  = Window()
+window.build()
+window.show()
+app.exec()
