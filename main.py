@@ -12,7 +12,7 @@ class Window(QMainWindow):
         self.mainFrame = QFrame()
         self.mainFrame_layout = QVBoxLayout()
 
-        task1 = taskWidget("Something", "Something else", 0, 1)
+        task1 = taskWidget(0, "Something", "Something else", 0, 1)
 
         self.mainFrame_layout.addWidget(task1)
         self.mainFrame.setLayout(self.mainFrame_layout)
