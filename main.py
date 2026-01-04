@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QApplication, QMainWindow, QFrame, QHBoxLayout, QVBoxLayout
+from PySide6.QtWidgets import QApplication, QMainWindow, QFrame, QHBoxLayout, QVBoxLayout, QPushButton
 from UI.task import taskWidget
 from UI.stack import taskStack
 import sys
@@ -19,7 +19,9 @@ class Window(QMainWindow):
         self.stack3 = taskStack()
 
         self.task1 = taskWidget(0, "Something", "Something else", 0, 0)
-        self.stack1.addTask(self.task1)
+
+        for i in range(30):
+            self.stack1.addTask(taskWidget(i, f"Task {i}", "Description", 0, 0))
 
         self.task_layout.addWidget(self.stack1)
         self.task_layout.addWidget(self.stack2)
