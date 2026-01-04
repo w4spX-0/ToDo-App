@@ -1,5 +1,6 @@
 from PySide6.QtWidgets import QApplication, QMainWindow, QFrame, QHBoxLayout, QVBoxLayout
 from UI.task import taskWidget
+from UI.stack import taskStack
 import sys
 
 class Window(QMainWindow):
@@ -11,10 +12,20 @@ class Window(QMainWindow):
     def build(self):
         self.mainFrame = QFrame()
         self.mainFrame_layout = QVBoxLayout()
+        self.task_layout = QHBoxLayout()
 
-        task1 = taskWidget(0, "Something", "Something else", 0, 1)
+        self.stack1 = taskStack()
+        self.stack2 = taskStack()
+        self.stack3 = taskStack()
 
-        self.mainFrame_layout.addWidget(task1)
+        self.task1 = taskWidget(0, "Something", "Something else", 0, 0)
+        self.stack1.addTask(self.task1)
+
+        self.task_layout.addWidget(self.stack1)
+        self.task_layout.addWidget(self.stack2)
+        self.task_layout.addWidget(self.stack3)
+        self.mainFrame_layout.addLayout(self.task_layout)
+
         self.mainFrame.setLayout(self.mainFrame_layout)
 
         self.setCentralWidget(self.mainFrame)

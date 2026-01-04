@@ -1,4 +1,6 @@
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QLabel, QCheckBox, QFrame
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QIcon
 from Backend.task import Task
 
 class taskWidget(QWidget):
@@ -29,19 +31,19 @@ class taskWidget(QWidget):
         self.body_layout = QVBoxLayout(self.body)
         self.widget_layout = QVBoxLayout() 
         self.bottom_layout = QHBoxLayout()
-
-        self.name_L = QLabel(self.name)
-        self.name_L.setStyleSheet("font-size:13pt; font-weight: bold")
-        self.body_layout.addWidget(self.name_L)
         
-        self.start_button = QPushButton("Start")
-        self.completed = QCheckBox()
+        self.start_button = QPushButton()
+        self.start_button.setIcon(QIcon("./src/Assets/play.svg"))
+        self.start_button.setMaximumWidth(30)
+        self.completed = QCheckBox(self.name)
+        self.completed.setStyleSheet("font-size:13pt; font-weight: bold")
         self.start_button.clicked.connect(self.change_status)
 
         self.bottom_layout.addWidget(self.start_button)
-        self.bottom_layout.addWidget(self.completed)
-        self.body.setStyleSheet("#root{border: 1px solid black; border-radius:20px}")
+        self.bottom_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        self.body.setStyleSheet("#root{border: 1px solid black; border-radius:5px}")
 
+        self.body_layout.addWidget(self.completed)
         self.body_layout.addLayout(self.bottom_layout)
         self.widget_layout.addWidget(self.body)
         self.setLayout(self.widget_layout)
