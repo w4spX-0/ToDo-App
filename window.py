@@ -1,5 +1,6 @@
-from PySide6.QtWidgets import QMainWindow, QFrame, QHBoxLayout, QVBoxLayout, QPushButton, QStackedWidget, QLabel, QPlainTextEdit
+from PySide6.QtWidgets import QMainWindow, QFrame, QHBoxLayout, QVBoxLayout, QPushButton, QStackedWidget, QLabel, QSizePolicy, QPlainTextEdit, QLineEdit, QFormLayout, QRadioButton, QGroupBox
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QIcon
 from UI.task import taskWidget
 from UI.stack import taskStack
 
@@ -8,32 +9,92 @@ class Window(QMainWindow):
         super().__init__()
         self.setWindowTitle("ToDo Application")
         self.setMinimumSize(1220, 660)
+        self.id = 0
 
     def build(self):
         self.root_widget = QStackedWidget()
         self.mainpage()
         self.taskpage()
-        self.root_widget.addWidget(self.taskFrame) # for testing purposes
-        self.root_widget.addWidget(self.mainFrame)
+        self.root_widget.addWidget(self.root_frame)
+        self.root_widget.addWidget(self.root_widget_task) # for testing purposes
         self.setCentralWidget(self.root_widget)
 
     def taskpage(self):
-        self.taskFrame = QFrame()
-        self.taskFrame.setMaximumSize(800, 400)
-        self.taskFrame_layout = QVBoxLayout(self.taskFrame)
+        self.root_widget_task = QFrame()
+        self.root_widget_task_layout = QHBoxLayout(self.root_widget_task)
+        self.root_secondary_layout = QVBoxLayout()
+        self.root_secondary_layout.setAlignment(Qt.Alignment.AlignTop)
+
+        self.menu = QFrame()
+        self.menu.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.menu_layout = QHBoxLayout(self.menu)
+        self.menu_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        self.menu.setMinimumHeight(50)
+        self.back = QPushButton()
+        self.back.setIcon(QIcon())
+        self.back.clicked.connect(self.back_page)
+        self.menu_layout.addWidget(self.back)
         
+        self.taskFrame = QFrame()
+        self.taskFrame.setMaximumWidth(720)
+        self.taskFrame.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.taskFrame.setObjectName("tf")
+        self.taskFrame_layout = QVBoxLayout(self.taskFrame)
+
+        left_frame = QFrame()
+        left_frame.setMaximumWidth(350)
+        left_frame.setMinimumWidth(150)
+        left_frame.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+
+        right_frame = QFrame()
+        left_frame.setMinimumWidth(150)
+        right_frame.setMaximumWidth(350)
+        right_frame.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        
+        self.task_input = QFormLayout()
+        self.name = QLineEdit()
+        self.name.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+
+        self.priority = QGroupBox()
+        self.priority_layout = QVBoxLayout()
+        self.priority_l = QRadioButton("Low")
+        self.priority_m = QRadioButton("Medium")
+        self.priority_h = QRadioButton("High")
+        self.priority_layout.addWidget(self.priority_l)
+        self.priority_layout.addWidget(self.priority_m)
+        self.priority_layout.addWidget(self.priority_h)
+        self.priority.setLayout(self.priority_layout)
+        
+        self.description = QPlainTextEdit()
+        self.description.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        
+        self.submit = QPushButton("Create Task")
+        self.submit.clicked.connect(self.task_create)
+
+        self.task_input.addRow("<b>Name: </b>", self.name)
+        self.task_input.addRow("<b>Priority: </b>", self.priority)
+        self.task_input.addRow("<b>Description: </b>", self.description)
+        self.task_input.addRow(self.submit)
+
         self.heading = QLabel("Create New Task")
         self.heading.setStyleSheet("font-size: 18pt; font-weight:bold")
-
-        self.name = QLabel("Name")
-        self.description = QLabel("Task Description")
-
         self.taskFrame_layout.addWidget(self.heading)
-        self.taskFrame_layout.addWidget(self.name)
-        self.taskFrame_layout.addWidget(self.description)
-        
+        self.taskFrame_layout.addLayout(self.task_input)
+
+        self.root_secondary_layout.addWidget(self.menu)
+        self.root_secondary_layout.addWidget(self.taskFrame)
+
+        self.root_widget_task_layout.addWidget(left_frame)
+        self.root_widget_task_layout.addLayout(self.root_secondary_layout)
+        self.root_widget_task_layout.addWidget(right_frame)
+
+    def back_page(self):
+        self.root_widget.setCurrentIndex(0)
 
     def mainpage(self):
+        self.root_frame = QFrame()
+        self.root_layout = QHBoxLayout(self.root_frame)
+
         self.mainFrame = QFrame()
         self.mainFrame_layout = QVBoxLayout()
         self.task_layout = QHBoxLayout()
@@ -43,21 +104,44 @@ class Window(QMainWindow):
         self.tm_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
         self.create_task = QPushButton("Create Task")
+        self.create_task.clicked.connect(lambda: self.root_widget.setCurrentIndex(1))
         self.tm_layout.addWidget(self.create_task)
+
+        left_frame = QFrame()
+        left_frame.setMaximumWidth(350)
+        left_frame.setMinimumWidth(150)
+        left_frame.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+
+        right_frame = QFrame()
+        left_frame.setMinimumWidth(150)
+        right_frame.setMaximumWidth(350)
+        right_frame.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
         self.stack1 = taskStack()
         self.stack2 = taskStack()
         self.stack3 = taskStack()
 
-        self.task1 = taskWidget(0, "Something", "Something else", 0, 0)
-
-        for i in range(30):
-            self.stack1.addTask(taskWidget(i, f"Task {i}", "Description", 0, 0))
-
         self.task_layout.addWidget(self.stack1)
         self.task_layout.addWidget(self.stack2)
         self.task_layout.addWidget(self.stack3)
+
         self.mainFrame_layout.addWidget(self.task_manager)
         self.mainFrame_layout.addLayout(self.task_layout)
 
+        self.root_layout.addWidget(left_frame)
         self.mainFrame.setLayout(self.mainFrame_layout)
+        self.root_layout.addWidget(self.mainFrame)
+        self.root_layout.addWidget(right_frame)
+
+    def task_create(self):
+        priority_value = [self.priority_l.isChecked(), self.priority_m.isChecked(), self.priority_h.isChecked()]      
+
+        name = self.name.text()
+        description = self.description.toPlainText()
+        status = 0
+        priority = priority_value.index(True)
+
+        task = taskWidget(self.id, name, description, status, priority)
+        self.stack1.addTask(task)
+        self.root_widget.setCurrentIndex(0)
+
