@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QLabel, QCheckBox, QFrame
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QIcon
+from PySide6.QtGui import QIcon, QPixmap
 from Backend.task import Task
 
 class taskWidget(QWidget):
@@ -17,13 +17,16 @@ class taskWidget(QWidget):
         }
 
         self.priority_map = {
-            0 : "None",
-            1 : "Low",
-            2 : "Medium",
-            3 : "High"
+            0 : "./src/Assets/green.png",
+            1 : "./src/Assets/yellow.png",
+            2 : "./src/Assets/red.png"
         }
         self.id = id
         self.name = name
+        self.l_name = name
+        if len(self.name) >= 15:
+            self.l_name = name[:13] + "..."
+
         self.description = description
         self.status = status
         self.priority = priority
@@ -38,12 +41,18 @@ class taskWidget(QWidget):
         self.start_button = QPushButton()
         self.start_button.setIcon(QIcon("./src/Assets/play.svg"))
         self.start_button.setMaximumWidth(30)
-        self.completed = QCheckBox(self.name)
+        self.completed = QCheckBox(self.l_name)
         self.completed.setStyleSheet("font-size:13pt; font-weight: bold")
+        self.priority_label = QLabel()
+        img = QPixmap(self.priority_map[self.priority])
+        img = img.scaled(8, 8, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+        self.priority_label.setPixmap(img)
+
         self.start_button.clicked.connect(self.emit_signal)
         self.completed.stateChanged.connect(self.emit_checkbox)
 
         self.bottom_layout.addWidget(self.start_button)
+        self.bottom_layout.addWidget(self.priority_label)
         self.bottom_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
         self.body.setStyleSheet("#root{border: 1px solid black; border-radius:5px}")
 
