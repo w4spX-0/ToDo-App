@@ -9,6 +9,8 @@ class Window(QMainWindow):
         super().__init__()
         self.setWindowTitle("ToDo Application")
         self.setMinimumSize(1220, 660)
+        self.doing_stack = []
+        self.completed_stack = []
         self.id = 0
 
     def build(self):
@@ -117,9 +119,9 @@ class Window(QMainWindow):
         right_frame.setMaximumWidth(350)
         right_frame.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
-        self.stack1 = taskStack()
-        self.stack2 = taskStack()
-        self.stack3 = taskStack()
+        self.stack3 = taskStack([], [])
+        self.stack2 = taskStack([], self.stack3)
+        self.stack1 = taskStack(self.stack2, self.stack3)
 
         self.task_layout.addWidget(self.stack1)
         self.task_layout.addWidget(self.stack2)
@@ -142,6 +144,5 @@ class Window(QMainWindow):
         priority = priority_value.index(True)
 
         task = taskWidget(self.id, name, description, status, priority)
-        self.stack1.addTask(task)
+        self.stack1.add_task(task)
         self.root_widget.setCurrentIndex(0)
-

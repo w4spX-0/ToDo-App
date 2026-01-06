@@ -1,9 +1,12 @@
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QLabel, QCheckBox, QFrame
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QIcon
 from Backend.task import Task
 
 class taskWidget(QWidget):
+    start_signal = Signal(int)
+    check_signal = Signal(int)
+    
     def __init__(self, id, name, description, status = 0, priority= 0):
         super().__init__()
         self.status_map = {
@@ -37,7 +40,8 @@ class taskWidget(QWidget):
         self.start_button.setMaximumWidth(30)
         self.completed = QCheckBox(self.name)
         self.completed.setStyleSheet("font-size:13pt; font-weight: bold")
-        self.start_button.clicked.connect(self.change_status)
+        self.start_button.clicked.connect(self.emit_signal)
+        self.completed.stateChanged.connect(self.emit_checkbox)
 
         self.bottom_layout.addWidget(self.start_button)
         self.bottom_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
@@ -51,11 +55,11 @@ class taskWidget(QWidget):
     def getTask(self):
         task = Task(self.id, self.name, self.description, self.status, self.priority)
         return task
+    
+    def emit_signal(self):
+        self.start_signal.emit(self.status) 
 
-    def change_status(self):
-        if self.status == 1:
-            self.status = 2
-            print("Status changed: 2")
-        elif self.status == 2:
-            self.status = 1
-            print("Status Change: 1")
+    def emit_checkbox(self):
+        print("Emitting Signal")
+        self.completed.setEnabled(False)
+        self.check_signal.emit(self.status) 
