@@ -1,11 +1,15 @@
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QFrame, QScrollArea
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
+from .task import taskWidget
 
 class taskStack(QWidget):
-    def __init__(self, doing_stack, completed_stack):
+    tedit_signal = Signal(taskWidget)
+   
+    def __init__(self, doing_stack, completed_stack, manager):
         super().__init__()
         self.doing_stack = doing_stack
         self.completed_stack = completed_stack
+        self.manager = manager
 
         self.setMaximumWidth(300)
         self.base = QFrame()
@@ -26,20 +30,29 @@ class taskStack(QWidget):
     def add_task(self, task):
         task.start_signal.connect(self.send_signal)
         task.check_signal.connect(self.finished_signal)
+        task.tedit_signal.connect(self.edit_signal)
         self.base_layout.addWidget(task)
     
-    def send_signal(self, status):
+    def send_signal(self, id):
         sender = self.sender()
-        print(status)
-        if status == 0:
+        if sender.get_task().task["status"] == 0:
             sender.status = 1
+            self.manager.replace_task(id, sender)
+            self.manager.write_stack() 
             self.base_layout.removeWidget(sender)
             sender.setParent(None)
             self.doing_stack.add_task(sender)
 
-    def finished_signal(self, status):
+    def finished_signal(self, id):
         sender = self.sender()
+        sender.status = 3
         self.base_layout.removeWidget(sender)
         sender.setParent(None)
+        self.manager.replace_task(id, sender)
+        self.manager.write_stack() 
         self.completed_stack.add_task(sender)
-
+    
+    def edit_signal(self, id):
+        print("signal emitted")
+        sender = self.sender()
+        self.tedit_signal.emit(sender)

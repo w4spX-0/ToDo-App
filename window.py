@@ -93,6 +93,15 @@ class Window(QMainWindow):
         self.root_widget_task_layout.addLayout(self.root_secondary_layout)
         self.root_widget_task_layout.addWidget(right_frame)
 
+    def edit_page(self, task):
+        task_map = {
+            0 : self.priority_l, 1 : self.priority_m, 2 : self.priority_h
+        }
+        self.root_widget.setCurrentIndex(1)
+        self.name.setText(task.name)
+        task_map[task.status].setChecked(True)
+        self.description.insertPlainText(task.description)
+
     def back_page(self):
         self.root_widget.setCurrentIndex(0)
 
@@ -122,9 +131,13 @@ class Window(QMainWindow):
         right_frame.setMaximumWidth(350)
         right_frame.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
-        self.stack3 = taskStack([], [])
-        self.stack2 = taskStack([], self.stack3)
-        self.stack1 = taskStack(self.stack2, self.stack3)
+        self.stack3 = taskStack([], [], self.manager)
+        self.stack2 = taskStack([], self.stack3, self.manager)
+        self.stack1 = taskStack(self.stack2, self.stack3, self.manager)
+
+        self.stack1.tedit_signal.connect(self.edit_page)
+        self.stack2.tedit_signal.connect(self.edit_page)
+        self.stack3.tedit_signal.connect(self.edit_page)
 
         for i in self.manager.stack:
             to_add = taskWidget(i["id"], i["name"], i["description"], i["status"], i["priority"])

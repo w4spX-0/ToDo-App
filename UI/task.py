@@ -6,6 +6,7 @@ from Backend.task import Task
 class taskWidget(QWidget):
     start_signal = Signal(int)
     check_signal = Signal(int)
+    tedit_signal = Signal(int)
     
     def __init__(self, id, name, description, status = 0, priority= 0):
         super().__init__()
@@ -49,6 +50,7 @@ class taskWidget(QWidget):
         self.priority_label.setPixmap(img)
 
         self.edit_button = QPushButton("E")
+        self.edit_button.clicked.connect(self.edit_signal)
 
         self.start_button.clicked.connect(self.emit_signal)
         self.completed.stateChanged.connect(self.emit_checkbox)
@@ -69,9 +71,12 @@ class taskWidget(QWidget):
         return task
     
     def emit_signal(self):
-        self.start_signal.emit(self.status) 
+        self.start_signal.emit(self.id) 
 
     def emit_checkbox(self):
         print("Emitting Signal")
         self.completed.setEnabled(False)
-        self.check_signal.emit(self.status) 
+        self.check_signal.emit(self.id) 
+
+    def edit_signal(self):
+        self.tedit_signal.emit(self.id)
