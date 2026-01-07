@@ -48,11 +48,14 @@ class taskWidget(QWidget):
         img = img.scaled(8, 8, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
         self.priority_label.setPixmap(img)
 
+        self.edit_button = QPushButton("E")
+
         self.start_button.clicked.connect(self.emit_signal)
         self.completed.stateChanged.connect(self.emit_checkbox)
 
-        self.bottom_layout.addWidget(self.start_button)
         self.bottom_layout.addWidget(self.priority_label)
+        self.bottom_layout.addWidget(self.start_button)
+        self.bottom_layout.addWidget(self.edit_button)
         self.bottom_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
         self.body.setStyleSheet("#root{border: 1px solid black; border-radius:5px}")
 
@@ -61,7 +64,7 @@ class taskWidget(QWidget):
         self.widget_layout.addWidget(self.body)
         self.setLayout(self.widget_layout)
     
-    def getTask(self):
+    def get_task(self):
         task = Task(self.id, self.name, self.description, self.status, self.priority)
         return task
     

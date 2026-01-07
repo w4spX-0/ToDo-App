@@ -3,6 +3,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
 from UI.task import taskWidget
 from UI.stack import taskStack
+from Backend.manager import Manager
 
 class Window(QMainWindow):
     def __init__(self):
@@ -12,6 +13,8 @@ class Window(QMainWindow):
         self.doing_stack = []
         self.completed_stack = []
         self.id = 0
+        self.manager = Manager()
+        self.manager.init_stack()
 
     def build(self):
         self.root_widget = QStackedWidget()
@@ -123,6 +126,16 @@ class Window(QMainWindow):
         self.stack2 = taskStack([], self.stack3)
         self.stack1 = taskStack(self.stack2, self.stack3)
 
+        for i in self.manager.stack:
+            to_add = taskWidget(i["id"], i["name"], i["description"], i["status"], i["priority"])
+            if i["status"] == 0:
+                self.stack1.add_task(to_add)
+            elif i["status"] == 3:
+                to_add.completed.setEnabled(False)
+                self.stack3.add_task(to_add)
+            else:
+                self.stack2.add_task(to_add)
+
         self.task_layout.addWidget(self.stack1)
         self.task_layout.addWidget(self.stack2)
         self.task_layout.addWidget(self.stack3)
@@ -144,5 +157,10 @@ class Window(QMainWindow):
         priority = priority_value.index(True)
 
         task = taskWidget(self.id, name, description, status, priority)
+        self.id += 1 
         self.stack1.add_task(task)
         self.root_widget.setCurrentIndex(0)
+
+        to_save = task.get_task()
+        self.manager.add_task(to_save)
+        self.manager.write_stack()
