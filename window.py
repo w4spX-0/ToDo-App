@@ -16,6 +16,9 @@ class Window(QMainWindow):
         self.manager = Manager()
         self.manager.init_stack()
 
+        if self.manager.stack:
+            self.id = self.manager.stack[-1]["id"]
+
     def build(self):
         self.root_widget = QStackedWidget()
         self.mainpage()
@@ -97,10 +100,32 @@ class Window(QMainWindow):
         task_map = {
             0 : self.priority_l, 1 : self.priority_m, 2 : self.priority_h
         }
+        self.submit.clicked.disconnect(self.task_create)
         self.root_widget.setCurrentIndex(1)
+        self.name.clear()
+        self.description.clear()
         self.name.setText(task.name)
-        task_map[task.status].setChecked(True)
+        task_map[task.priority].setChecked(True)
         self.description.insertPlainText(task.description)
+        self.old_status = task.status
+        self.submit.setText("Edit Task")
+        self.submit.clicked.connect(lambda: self.edit_task(task))
+    
+    def edit_task(self, task): 
+        priority_value = [self.priority_l.isChecked(), self.priority_m.isChecked(), self.priority_h.isChecked()]      
+        priority = priority_value.index(True)
+
+        task.name = self.name.text()
+        task.description = self.description.toPlainText()
+        task.priority = priority
+        task.refresh()
+
+        print(task.get_task().task)
+
+        self.manager.update_task(task.id, task.get_task().task)
+        print(self.manager.stack)
+        self.manager.write_stack()
+        self.root_widget.setCurrentIndex(0)
 
     def back_page(self):
         self.root_widget.setCurrentIndex(0)

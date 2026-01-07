@@ -30,7 +30,7 @@ class taskStack(QWidget):
     def add_task(self, task):
         task.start_signal.connect(self.send_signal)
         task.check_signal.connect(self.finished_signal)
-        task.tedit_signal.connect(self.edit_signal)
+        task.tedit_signal.connect(self.edit_task_signal)
         self.base_layout.addWidget(task)
     
     def send_signal(self, id):
@@ -52,7 +52,7 @@ class taskStack(QWidget):
         self.manager.write_stack() 
         self.completed_stack.add_task(sender)
     
-    def edit_signal(self, id):
+    def edit_task_signal(self, id):
         print("signal emitted")
         sender = self.sender()
         self.tedit_signal.emit(sender)

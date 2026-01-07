@@ -23,5 +23,7 @@ class Manager:
                 self.stack[i] = task.get_task().task
                 break
 
-    def delete_task(self, id):
-        self.stack.pop(id)
+    def update_task(self, id, task):
+        for i in range(len(self.stack)):
+            if self.stack[i]["id"] == id:
+                self.stack[i] = task

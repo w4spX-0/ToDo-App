@@ -31,7 +31,9 @@ class taskWidget(QWidget):
         self.description = description
         self.status = status
         self.priority = priority
-        
+        self.build()
+    
+    def build(self):
         self.setMaximumSize(300, 100)
         self.body = QFrame()
         self.body.setObjectName("root")
@@ -49,7 +51,7 @@ class taskWidget(QWidget):
         img = img.scaled(8, 8, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
         self.priority_label.setPixmap(img)
 
-        self.edit_button = QPushButton("E")
+        self.edit_button = QPushButton(f"{self.id}")
         self.edit_button.clicked.connect(self.edit_signal)
 
         self.start_button.clicked.connect(self.emit_signal)
@@ -65,11 +67,26 @@ class taskWidget(QWidget):
         self.body_layout.addLayout(self.bottom_layout)
         self.widget_layout.addWidget(self.body)
         self.setLayout(self.widget_layout)
-    
+
+    def refresh(self):
+        self.l_name = self.name
+        if len(self.name) >= 15:
+            self.l_name = self.name[:13] + "..."
+            
+        self.completed.setText(self.l_name)
+
+        self.description = self.description
+        self.status = self.status
+        self.priority = self.priority
+        
+        img = QPixmap(self.priority_map[self.priority])
+        img = img.scaled(8, 8, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+        self.priority_label.setPixmap(img)
+
     def get_task(self):
         task = Task(self.id, self.name, self.description, self.status, self.priority)
         return task
-    
+
     def emit_signal(self):
         self.start_signal.emit(self.id) 
 
