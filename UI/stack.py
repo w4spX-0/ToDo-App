@@ -1,5 +1,6 @@
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QFrame, QScrollArea
 from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QPalette
 from .task import taskWidget
 
 class taskStack(QWidget):
@@ -12,8 +13,11 @@ class taskStack(QWidget):
         self.manager = manager
 
         self.setMaximumWidth(300)
-        self.base = QFrame()
-        self.base.setStyleSheet("#super-root {border: 1px solid black}")
+        self.base = QWidget()
+        self.base.setAutoFillBackground(True)
+        bp = self.base.palette()
+        bp.setColor(QPalette.Window, bp.color(QPalette.AlternateBase))
+        self.base.setPalette(bp)
 
         self.scroll_widget = QScrollArea()
         self.scroll_widget.setWidgetResizable(True) 
@@ -24,8 +28,12 @@ class taskStack(QWidget):
         self.base_layout = QVBoxLayout(self.base)
         self.base_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
         self.scroll_widget.setWidget(self.base)
+        self.scroll_widget.setFrameShape(QFrame.NoFrame)
 
-        self.root_layout.addWidget(self.scroll_widget)        
+        self.root_layout.addWidget(self.scroll_widget) 
+        pall = self.palette()
+        border_color = pall.color(QPalette.ColorRole.Dark)       
+        self.setStyleSheet("#super-root{border: 1px solid "+ border_color.name()+ "; border-radius:5px}")
     
     def add_task(self, task):
         task.start_signal.connect(self.send_signal)

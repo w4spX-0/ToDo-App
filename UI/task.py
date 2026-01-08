@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QLabel, QCheckBox, QFrame
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QIcon, QPixmap
+from PySide6.QtGui import QIcon, QPixmap, QPalette
 from Backend.task import Task
 
 class taskWidget(QWidget):
@@ -37,6 +37,11 @@ class taskWidget(QWidget):
         self.setMaximumSize(300, 100)
         self.body = QFrame()
         self.body.setObjectName("root")
+        self.body.setAutoFillBackground(True)
+        body_pal = self.body.palette()
+        body_pal.setColor(QPalette.Window, body_pal.color(QPalette.AlternateBase).lighter(140))
+        self.body.setPalette(body_pal) 
+
         self.body_layout = QVBoxLayout(self.body)
         self.widget_layout = QVBoxLayout() 
         self.bottom_layout = QHBoxLayout()
@@ -61,12 +66,17 @@ class taskWidget(QWidget):
         self.bottom_layout.addWidget(self.start_button)
         self.bottom_layout.addWidget(self.edit_button)
         self.bottom_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
-        self.body.setStyleSheet("#root{border: 1px solid black; border-radius:5px}")
 
         self.body_layout.addWidget(self.completed)
         self.body_layout.addLayout(self.bottom_layout)
         self.widget_layout.addWidget(self.body)
         self.setLayout(self.widget_layout)
+        
+        self.setAutoFillBackground(True)
+        pal = self.palette()
+        pal.setColor(QPalette.Window, pal.color(QPalette.AlternateBase).lighter(150))
+        self.setPalette(pal)
+        self.setStyleSheet("#root{border-radius: 5px}")
 
     def refresh(self):
         self.l_name = self.name

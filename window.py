@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import QMainWindow, QFrame, QHBoxLayout, QVBoxLayout, QPushButton, QStackedWidget, QLabel, QSizePolicy, QPlainTextEdit, QLineEdit, QFormLayout, QRadioButton, QGroupBox
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QIcon
+from PySide6.QtGui import QIcon, QPalette
 from UI.task import taskWidget
 from UI.stack import taskStack
 from Backend.manager import Manager
@@ -46,20 +46,31 @@ class Window(QMainWindow):
         self.menu_layout.addWidget(self.back)
         
         self.taskFrame = QFrame()
-        self.taskFrame.setMaximumWidth(720)
+        self.taskFrame.setAutoFillBackground(True)
+        self.taskFrame.setMinimumWidth(720)
         self.taskFrame.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.taskFrame.setObjectName("tf")
         self.taskFrame_layout = QVBoxLayout(self.taskFrame)
 
+        pal = self.taskFrame.palette()
+        pal.setColor(QPalette.Window, pal.color(QPalette.Base).darker(110))
+        self.taskFrame.setPalette(pal)
+
         left_frame = QFrame()
-        left_frame.setMaximumWidth(350)
-        left_frame.setMinimumWidth(150)
         left_frame.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
+        left_frame.setAutoFillBackground(True)
+        mp = left_frame.palette()
+        mp.setColor(QPalette.Window, mp.color(QPalette.Base).darker(110))
+        left_frame.setPalette(mp)
+        
         right_frame = QFrame()
-        left_frame.setMinimumWidth(150)
-        right_frame.setMaximumWidth(350)
         right_frame.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+
+        right_frame.setAutoFillBackground(True)
+        mp = left_frame.palette()
+        mp.setColor(QPalette.Window, mp.color(QPalette.Base).darker(110))
+        right_frame.setPalette(mp)
         
         self.task_input = QFormLayout()
         self.name = QLineEdit()
@@ -95,6 +106,8 @@ class Window(QMainWindow):
         self.root_secondary_layout.addWidget(self.menu)
         self.root_secondary_layout.addWidget(self.taskFrame)
 
+        self.root_widget_task_layout.setContentsMargins(0, 0, 0, 0)
+        self.root_widget_task_layout.setSpacing(0)
         self.root_widget_task_layout.addWidget(left_frame)
         self.root_widget_task_layout.addLayout(self.root_secondary_layout)
         self.root_widget_task_layout.addWidget(right_frame)
@@ -144,6 +157,12 @@ class Window(QMainWindow):
         self.mainFrame = QFrame()
         self.mainFrame_layout = QVBoxLayout()
         self.task_layout = QHBoxLayout()
+        self.mainFrame.setMinimumWidth(720)
+
+        self.mainFrame.setAutoFillBackground(True)
+        mp = self.mainFrame.palette()
+        mp.setColor(QPalette.Window, mp.color(QPalette.Base).darker(110))
+        self.mainFrame.setPalette(mp)
 
         self.task_manager = QFrame()
         self.tm_layout = QHBoxLayout(self.task_manager)
@@ -154,14 +173,20 @@ class Window(QMainWindow):
         self.tm_layout.addWidget(self.create_task)
 
         left_frame = QFrame()
-        left_frame.setMaximumWidth(350)
-        left_frame.setMinimumWidth(150)
         left_frame.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
+        left_frame.setAutoFillBackground(True)
+        mp = left_frame.palette()
+        mp.setColor(QPalette.Window, mp.color(QPalette.Base).darker(110))
+        left_frame.setPalette(mp)
+        
         right_frame = QFrame()
-        left_frame.setMinimumWidth(150)
-        right_frame.setMaximumWidth(350)
         right_frame.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+
+        right_frame.setAutoFillBackground(True)
+        mp = left_frame.palette()
+        mp.setColor(QPalette.Window, mp.color(QPalette.Base).darker(110))
+        right_frame.setPalette(mp)
 
         self.stack3 = taskStack([], [], self.manager)
         self.stack2 = taskStack([], self.stack3, self.manager)
@@ -185,9 +210,13 @@ class Window(QMainWindow):
         self.task_layout.addWidget(self.stack2)
         self.task_layout.addWidget(self.stack3)
 
+        self.mainFrame_layout.setContentsMargins(0, 0, 0, 0)
+        self.mainFrame_layout.setSpacing(0)
         self.mainFrame_layout.addWidget(self.task_manager)
         self.mainFrame_layout.addLayout(self.task_layout)
 
+        self.root_layout.setContentsMargins(0, 0, 0, 0)
+        self.root_layout.setSpacing(0)
         self.root_layout.addWidget(left_frame)
         self.mainFrame.setLayout(self.mainFrame_layout)
         self.root_layout.addWidget(self.mainFrame)
