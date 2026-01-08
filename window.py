@@ -172,6 +172,10 @@ class Window(QMainWindow):
         self.create_task.clicked.connect(self.task_create_page)
         self.tm_layout.addWidget(self.create_task)
 
+        self.clear_all = QPushButton("Clear All")
+        self.clear_all.clicked.connect(self.clear_all_tasks)
+        self.tm_layout.addWidget(self.clear_all)
+
         left_frame = QFrame()
         left_frame.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
@@ -249,4 +253,12 @@ class Window(QMainWindow):
 
         to_save = new_task.get_task()
         self.manager.add_task(to_save)
+        self.manager.write_stack()
+
+    def clear_all_tasks(self):
+        self.stack1.remove_all()
+        self.stack2.remove_all()
+        self.stack3.remove_all()
+
+        self.manager.stack = []
         self.manager.write_stack()

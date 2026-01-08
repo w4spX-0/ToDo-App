@@ -64,3 +64,11 @@ class taskStack(QWidget):
         print("signal emitted")
         sender = self.sender()
         self.tedit_signal.emit(sender)
+    
+    def remove_all(self):
+        while self.base_layout.count():
+            item = self.base_layout.takeAt(0)
+            widget = item.widget()
+            widget.setParent(None)
+            self.base_layout.removeWidget(widget)
+
