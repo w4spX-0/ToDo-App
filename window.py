@@ -15,6 +15,8 @@ class Window(QMainWindow):
         self.id = 0
         self.manager = Manager()
         self.manager.init_stack()
+        self.mode = "create"
+        self.editing_task = None
 
         if self.manager.stack:
             self.id = self.manager.stack[-1]["id"]
@@ -74,10 +76,11 @@ class Window(QMainWindow):
         self.priority.setLayout(self.priority_layout)
         
         self.description = QPlainTextEdit()
-        self.description.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        
-        self.submit = QPushButton("Create Task")
-        self.submit.clicked.connect(self.task_create)
+        self.description.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)        
+
+        self.submit = QPushButton()
+        self.submit.setText("Create Task")
+        self.submit.clicked.connect(self.submit_button)
 
         self.task_input.addRow("<b>Name: </b>", self.name)
         self.task_input.addRow("<b>Priority: </b>", self.priority)
@@ -97,10 +100,13 @@ class Window(QMainWindow):
         self.root_widget_task_layout.addWidget(right_frame)
 
     def edit_page(self, task):
+        if self.mode == "create":
+            self.mode = "edit"
+
         task_map = {
             0 : self.priority_l, 1 : self.priority_m, 2 : self.priority_h
         }
-        self.submit.clicked.disconnect(self.task_create)
+
         self.root_widget.setCurrentIndex(1)
         self.name.clear()
         self.description.clear()
@@ -109,12 +115,13 @@ class Window(QMainWindow):
         self.description.insertPlainText(task.description)
         self.old_status = task.status
         self.submit.setText("Edit Task")
-        self.submit.clicked.connect(lambda: self.edit_task(task))
+        self.editing_task = task
     
     def edit_task(self, task): 
+        print("task being editted")
         priority_value = [self.priority_l.isChecked(), self.priority_m.isChecked(), self.priority_h.isChecked()]      
         priority = priority_value.index(True)
-
+        print(task)
         task.name = self.name.text()
         task.description = self.description.toPlainText()
         task.priority = priority
@@ -143,7 +150,7 @@ class Window(QMainWindow):
         self.tm_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
         self.create_task = QPushButton("Create Task")
-        self.create_task.clicked.connect(lambda: self.root_widget.setCurrentIndex(1))
+        self.create_task.clicked.connect(self.task_create_page)
         self.tm_layout.addWidget(self.create_task)
 
         left_frame = QFrame()
@@ -186,6 +193,17 @@ class Window(QMainWindow):
         self.root_layout.addWidget(self.mainFrame)
         self.root_layout.addWidget(right_frame)
 
+    def submit_button(self):
+        if self.mode == "create":
+            self.task_create()
+        else:
+            self.edit_task(self.editing_task)
+
+    def task_create_page(self):
+        if self.mode == "edit":
+            self.mode = "create"
+        self.root_widget.setCurrentIndex(1)
+
     def task_create(self):
         priority_value = [self.priority_l.isChecked(), self.priority_m.isChecked(), self.priority_h.isChecked()]      
 
@@ -194,11 +212,12 @@ class Window(QMainWindow):
         status = 0
         priority = priority_value.index(True)
 
-        task = taskWidget(self.id, name, description, status, priority)
+        print("new task being created")
+        new_task = taskWidget(self.id, name, description, status, priority)
         self.id += 1 
-        self.stack1.add_task(task)
+        self.stack1.add_task(new_task)
         self.root_widget.setCurrentIndex(0)
 
-        to_save = task.get_task()
+        to_save = new_task.get_task()
         self.manager.add_task(to_save)
         self.manager.write_stack()
