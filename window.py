@@ -96,7 +96,9 @@ class Window(QMainWindow):
         self.priority_layout.addWidget(self.priority_m)
         self.priority_layout.addWidget(self.priority_h)
         self.priority.setLayout(self.priority_layout)
-        
+
+        self.priority_l.setChecked(True)
+
         self.description = QPlainTextEdit()
         self.description.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)        
 
@@ -247,6 +249,10 @@ class Window(QMainWindow):
         if self.mode == "edit":
             self.mode = "create"
         self.root_widget.setCurrentIndex(1)
+        self.name.clear()
+        self.description.clear()
+
+        self.priority_l.setChecked(True)
 
     def task_create(self):
         priority_value = [self.priority_l.isChecked(), self.priority_m.isChecked(), self.priority_h.isChecked()]      

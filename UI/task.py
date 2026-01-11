@@ -38,8 +38,6 @@ class taskWidget(QWidget):
             self.path_start = "./Assets/play-light.svg"
             self.path_edit = "./Assets/edit-light.svg"
 
-
-
         self.description = description
         self.status = status
         self.priority = priority
