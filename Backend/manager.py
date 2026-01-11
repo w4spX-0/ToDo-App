@@ -1,10 +1,11 @@
 from .task import Task
+import os
 import json
 
 class Manager:
     def __init__(self):
         self.stack = []
-        self.file_path = "/home/w4sp/Projects/ToDo-App/tasks.json"
+        self.file_path = os.path.expanduser("~/Documents/tasks.json")
 
     def init_stack(self):
         with open(self.file_path, "r") as file:
