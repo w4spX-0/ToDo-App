@@ -64,7 +64,6 @@ class taskStack(QWidget):
         self.completed_stack.add_task(sender)
     
     def edit_task_signal(self, id):
-        print("signal emitted")
         sender = self.sender()
         self.tedit_signal.emit(sender)
     

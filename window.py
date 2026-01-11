@@ -145,19 +145,14 @@ class Window(QMainWindow):
         self.editing_task = task
     
     def edit_task(self, task): 
-        print("task being editted")
         priority_value = [self.priority_l.isChecked(), self.priority_m.isChecked(), self.priority_h.isChecked()]      
         priority = priority_value.index(True)
-        print(task)
         task.name = self.name.text()
         task.description = self.description.toPlainText()
         task.priority = priority
         task.refresh()
 
-        print(task.get_task().task)
-
         self.manager.update_task(task.id, task.get_task().task)
-        print(self.manager.stack)
         self.manager.write_stack()
         self.root_widget.setCurrentIndex(0)
 
@@ -265,7 +260,6 @@ class Window(QMainWindow):
         status = 0
         priority = priority_value.index(True)
 
-        print("new task being created")
         new_task = taskWidget(self.id, name, description, status, priority)
         self.id += 1 
         self.stack1.add_task(new_task)

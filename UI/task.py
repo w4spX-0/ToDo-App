@@ -112,7 +112,6 @@ class taskWidget(QWidget):
         self.start_signal.emit(self.id) 
 
     def emit_checkbox(self):
-        print("Emitting Signal")
         self.completed.setEnabled(False)
         self.check_signal.emit(self.id) 
 
