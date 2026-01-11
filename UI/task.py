@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QLabel, QCheckBox, QFrame
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QIcon, QPixmap, QPalette
+from PySide6.QtGui import QIcon, QPixmap, QPalette, QGuiApplication
 from Backend.task import Task
 
 class taskWidget(QWidget):
@@ -18,15 +18,27 @@ class taskWidget(QWidget):
         }
 
         self.priority_map = {
-            0 : "./src/Assets/green.png",
-            1 : "./src/Assets/yellow.png",
-            2 : "./src/Assets/red.png"
+            0 : "./Assets/green.png",
+            1 : "./Assets/yellow.png",
+            2 : "./Assets/red.png"
         }
         self.id = id
         self.name = name
         self.l_name = name
         if len(self.name) >= 15:
             self.l_name = name[:13] + "..."
+
+        self.path_start = ""
+        self.path_edit = ""
+        
+        if QGuiApplication.styleHints().colorScheme() == Qt.ColorScheme.Dark:
+            self.path_start = "./Assets/play-dark.svg"
+            self.path_edit = "./Assets/edit-dark.svg"
+        else:
+            self.path_start = "./Assets/play-light.svg"
+            self.path_edit = "./Assets/edit-light.svg"
+
+
 
         self.description = description
         self.status = status
@@ -47,7 +59,7 @@ class taskWidget(QWidget):
         self.bottom_layout = QHBoxLayout()
         
         self.start_button = QPushButton()
-        self.start_button.setIcon(QIcon("./src/Assets/play.svg"))
+        self.start_button.setIcon(QIcon(self.path_start))
         self.start_button.setMaximumWidth(30)
         self.completed = QCheckBox(self.l_name)
         self.completed.setStyleSheet("font-size:13pt; font-weight: bold")
@@ -56,7 +68,8 @@ class taskWidget(QWidget):
         img = img.scaled(8, 8, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
         self.priority_label.setPixmap(img)
 
-        self.edit_button = QPushButton(f"{self.id}")
+        self.edit_button = QPushButton()
+        self.edit_button.setIcon(QIcon(self.path_edit))
         self.edit_button.clicked.connect(self.edit_signal)
 
         self.start_button.clicked.connect(self.emit_signal)

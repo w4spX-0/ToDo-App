@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import QMainWindow, QFrame, QHBoxLayout, QVBoxLayout, QPushButton, QStackedWidget, QLabel, QSizePolicy, QPlainTextEdit, QLineEdit, QFormLayout, QRadioButton, QGroupBox
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QIcon, QPalette
+from PySide6.QtGui import QIcon, QPalette, QGuiApplication
 from UI.task import taskWidget
 from UI.stack import taskStack
 from Backend.manager import Manager
@@ -17,6 +17,12 @@ class Window(QMainWindow):
         self.manager.init_stack()
         self.mode = "create"
         self.editing_task = None
+
+        self.path_back = ""
+        if QGuiApplication.styleHints().colorScheme() == Qt.ColorScheme.Dark:
+            self.path_back = "./Assets/arrow-dark.svg"
+        else:
+            self.path_back = "./Assets/arrow-light.svg" 
 
         if self.manager.stack:
             self.id = self.manager.stack[-1]["id"]
@@ -36,12 +42,17 @@ class Window(QMainWindow):
         self.root_secondary_layout.setAlignment(Qt.Alignment.AlignTop)
 
         self.menu = QFrame()
+        self.menu.setAutoFillBackground(True)
+        pam = self.menu.palette()
+        pam.setColor(QPalette.Window, pam.color(QPalette.Base).darker(110))
+        self.menu.setPalette(pam)
+
         self.menu.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.menu_layout = QHBoxLayout(self.menu)
         self.menu_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
         self.menu.setMinimumHeight(50)
         self.back = QPushButton()
-        self.back.setIcon(QIcon())
+        self.back.setIcon(QIcon(self.path_back))
         self.back.clicked.connect(self.back_page)
         self.menu_layout.addWidget(self.back)
         
