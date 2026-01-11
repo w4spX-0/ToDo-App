@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QFrame, QScrollArea
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QFrame, QScrollArea, QLabel
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QPalette
 from .task import taskWidget
@@ -6,11 +6,13 @@ from .task import taskWidget
 class taskStack(QWidget):
     tedit_signal = Signal(taskWidget)
    
-    def __init__(self, doing_stack, completed_stack, manager):
+    def __init__(self, doing_stack, completed_stack, manager, name):
         super().__init__()
         self.doing_stack = doing_stack
         self.completed_stack = completed_stack
         self.manager = manager
+        self.name = QLabel(name)
+        self.name.setStyleSheet("font-size:13pt; font-weight: bold")
 
         self.setMaximumWidth(300)
         self.base = QWidget()
@@ -23,6 +25,7 @@ class taskStack(QWidget):
         self.scroll_widget.setWidgetResizable(True) 
 
         self.root_layout = QVBoxLayout(self)
+        self.root_layout.addWidget(self.name)
         self.base.setObjectName("super-root")
         
         self.base_layout = QVBoxLayout(self.base)

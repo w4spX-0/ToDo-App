@@ -140,6 +140,7 @@ class Window(QMainWindow):
         task_map[task.priority].setChecked(True)
         self.description.insertPlainText(task.description)
         self.old_status = task.status
+        self.heading.setText("Edit Task")
         self.submit.setText("Edit Task")
         self.editing_task = task
     
@@ -205,9 +206,9 @@ class Window(QMainWindow):
         mp.setColor(QPalette.Window, mp.color(QPalette.Base).darker(110))
         right_frame.setPalette(mp)
 
-        self.stack3 = taskStack([], [], self.manager)
-        self.stack2 = taskStack([], self.stack3, self.manager)
-        self.stack1 = taskStack(self.stack2, self.stack3, self.manager)
+        self.stack3 = taskStack([], [], self.manager, "Done")
+        self.stack2 = taskStack([], self.stack3, self.manager, "Doing")
+        self.stack1 = taskStack(self.stack2, self.stack3, self.manager, "To Do")
 
         self.stack1.tedit_signal.connect(self.edit_page)
         self.stack2.tedit_signal.connect(self.edit_page)
@@ -219,6 +220,8 @@ class Window(QMainWindow):
                 self.stack1.add_task(to_add)
             elif i["status"] == 3:
                 to_add.completed.setEnabled(False)
+                to_add.edit_button.setEnabled(False)
+                to_add.start_button.setEnabled(False)
                 self.stack3.add_task(to_add)
             else:
                 self.stack2.add_task(to_add)
